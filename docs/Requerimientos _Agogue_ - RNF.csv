@@ -1,0 +1,11 @@
+ ,,,,
+,Requisitos No Funcionales(RNF),,,
+,,RNF-01,Seguridad - Contraseñas y Autenticación,"Todas las contraseñas deben tener un mínimo de 8 caracteres combinando mayúsculas, minúsculas, números y caracteres especiales, almacenándose encriptadas/hasheadas mediante Supabase Auth (estándar JWT)."
+,,RNF-02,Seguridad - Control de Acceso,"El acceso a las funciones y datos debe restringirse estrictamente por rol (Super_Admin,Propietario, Entrenador, Socio), impidiendo que un usuario acceda o modifique registros de otro gimnasio o rol."
+,,RNF-03,Seguridad - Protección ante OWASP y Errores,"El sistema debe validar y sanitizar todas las entradas tanto en cliente como en servidor (prevención de inyección SQL/XSS), ocultar extensiones de archivos en rutas públicas y nunca exponer trazas técnicas de error (stack traces) en pantalla."
+,,RNF-04,Usabilidad y UX - Heurísticas,"Las interfaces deben presentar alto contraste visual (legibilidad), retroalimentación inmediata ante cada acción (loaders y notificaciones de éxito/error), prevención de errores en formularios y opciones de confirmación/deshacer en acciones críticas."
+,,RNF-05,Adaptabilidad / RWD - Web,"La aplicación web debe implementar diseño web adaptable (Responsive Web Design), visualizándose correctamente en monitores de escritorio, notebooks y tablets."
+,,RNF-06,Compatibilidad - Mobile,La aplicación móvil debe ejecutarse de manera fluida en dispositivos Android (versión 10 o superior).
+,,RNF-07,Rendimiento,Los tiempos de respuesta de consulta de rutinas y validación de membresías no deben superar los 2 segundos bajo condiciones normales de red.
+,,RNF-08,Interoperabilidad,El sistema debe integrarse de forma estable mediante APIs REST/SDK oficiales con Brevo API (envío de correos transaccionales) y Mercado Pago API (procesamiento transaccional de pagos)
+,,RNF-09,Disponibilidad y Respaldo,La base de datos PostgreSQL alojada en Supabase Cloud debe contar con copias de seguridad automáticas diarias y una disponibilidad superior al 99 %.

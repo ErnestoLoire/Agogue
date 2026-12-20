@@ -1,0 +1,10 @@
+,,,,,
+,Requisitos Funcionales Mobile,,,,
+,,ID,Nombre,Descripción del Requerimiento,Actor
+,,RF-M01,Registro e Inicio de Sesión,El sistema debe permitir a los socios crear una cuenta propia e iniciar sesión de forma segura desde su dispositivo móvil.,Socio
+,,RF-M02,Recuperación de Contraseña,El sistema debe permitir al socio recuperar su acceso mediante correo electrónico en caso de olvido de contraseña.,Socio
+,,RF-M03,Búsqueda de Gimnasios,"El sistema debe permitir buscar gimnasios adheridos por nombre, ver su dirección y datos básicos.",Socio
+,,RF-M04,Vinculación a Gimnasio,El sistema debe permitir al socio seleccionar un gimnasio de la plataforma y vincularse como cliente activo.,Socio
+,,RF-M05,Visualización de Rutina Asignada,"El sistema debe permitir al socio consultar su rutina vigente organizada por días/sesiones, detallando ejercicios, series, repeticiones y tiempos de descanso.",Socio
+,,RF-M06,Visualización de Guía de Ejercicios,El sistema debe permitir abrir el recurso visual o video tutorial embebido de cada ejercicio para comprender su correcta ejecución técnica.,Socio
+,,RF-M07,Consulta de Membresía y Pago Online,El sistema debe mostrar al socio el estado actual de su cuota (Al día / Próxima a vencer / Vencida) y permitir abonarla digitalmente mediante Mercado Pago.,Socio

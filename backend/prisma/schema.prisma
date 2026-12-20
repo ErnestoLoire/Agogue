@@ -1,0 +1,278 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  PROPIETARIO
+  ENTRENADOR
+  SOCIO
+}
+
+enum GymPlanTier {
+  FREE_TRIAL
+  BASICO
+  PRO
+  FULL
+}
+
+enum GymSubscriptionStatus {
+  FREE_TRIAL
+  ACTIVE
+  SUSPENDED
+  EXPIRED
+}
+
+enum MembershipStatus {
+  ACTIVE
+  OVERDUE
+  SUSPENDED
+  CANCELLED
+}
+
+enum GymJoinRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum PaymentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  CASH
+  MERCADO_PAGO
+}
+
+model Gym {
+  id                     String                  @id @default(cuid())
+  slug                   String                  @unique
+  name                   String
+  logoUrl                String?
+  color                  String?
+  address                String
+  subscriptionPlan       GymPlanTier             @default(FREE_TRIAL)
+  subscriptionStatus     GymSubscriptionStatus   @default(FREE_TRIAL)
+  trialEndsAt             DateTime
+  subscriptionEndsAt     DateTime?
+  bonusDays              Int                     @default(0)
+  mpAccessToken          String?
+  createdAt              DateTime                @default(now())
+  updatedAt              DateTime                @updatedAt
+  users                  User[]
+  plans                  Plan[]
+  memberships            Membership[]
+  payments               Payment[]
+  exercises              Exercise[]
+  routines               Routine[]
+  routineExercises       RoutineExercise[]
+  workoutLogs            WorkoutLog[]
+  salonSessions          SalonSession[]
+  joinRequests           GymJoinRequest[]
+}
+
+model User {
+  id                    String          @id @default(cuid())
+  authUserId            String?         @unique
+  gymId                 String?         @map("gym_id")
+  email                 String          @unique
+  firstName             String
+  lastName              String
+  phone                 String?
+  dni                   String?         @unique
+  role                  UserRole
+  isActive              Boolean         @default(true)
+  createdAt             DateTime        @default(now())
+  updatedAt             DateTime        @updatedAt
+  gym                   Gym?            @relation(fields: [gymId], references: [id], onDelete: Restrict)
+  memberships           Membership[]
+  routinesCreated       Routine[]       @relation("RoutineCreator")
+  routinesAssigned      Routine[]       @relation("RoutineAssignee")
+  workoutLogs           WorkoutLog[]
+  salonSessions         SalonSession[]
+  joinRequests          GymJoinRequest[] @relation("UserJoinRequests")
+
+  @@unique([id, gymId])
+  @@index([gymId, role])
+  @@map("users")
+}
+
+model Plan {
+  id                String       @id @default(cuid())
+  gymId             String       @map("gym_id")
+  name              String
+  description       String?
+  price             Decimal      @db.Decimal(10, 2)
+  durationDays      Int
+  gracePeriodDays   Int          @default(3)
+  isActive          Boolean      @default(true)
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  gym               Gym          @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  memberships       Membership[]
+
+  @@unique([id, gymId])
+  @@unique([gymId, name])
+  @@map("plans")
+}
+
+model Membership {
+  id            String            @id @default(cuid())
+  gymId         String            @map("gym_id")
+  userId        String            @map("user_id")
+  planId        String            @map("plan_id")
+  status        MembershipStatus  @default(ACTIVE)
+  startsAt      DateTime          @default(now())
+  expiresAt     DateTime
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  gym           Gym               @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  user          User              @relation(fields: [userId, gymId], references: [id, gymId], onDelete: Cascade)
+  plan          Plan              @relation(fields: [planId, gymId], references: [id, gymId], onDelete: Restrict)
+  payments      Payment[]
+
+  @@unique([id, gymId])
+  @@index([gymId, userId, status])
+  @@map("memberships")
+}
+
+model GymJoinRequest {
+  id          String                @id @default(cuid())
+  gymId       String                @map("gym_id")
+  userId      String                @map("user_id")
+  status      GymJoinRequestStatus  @default(PENDING)
+  requestedAt DateTime              @default(now())
+  reviewedAt  DateTime?
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
+  gym         Gym                   @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  user        User                  @relation("UserJoinRequests", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([gymId, status, requestedAt])
+  @@index([userId, status])
+  @@map("gym_join_requests")
+}
+
+model Payment {
+  id                String         @id @default(cuid())
+  gymId             String         @map("gym_id")
+  membershipId      String         @map("membership_id")
+  amount            Decimal        @db.Decimal(10, 2)
+  method            PaymentMethod
+  status            PaymentStatus  @default(PENDING)
+  planDurationDays  Int
+  paidAt            DateTime?      @map("paid_at")
+  externalPaymentId String?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  gym               Gym            @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  membership        Membership     @relation(fields: [membershipId, gymId], references: [id, gymId], onDelete: Restrict)
+
+  @@unique([id, gymId])
+  @@unique([method, externalPaymentId])
+  @@index([gymId, status, createdAt])
+  @@map("payments")
+}
+
+model Exercise {
+  id           String             @id @default(cuid())
+  gymId        String             @map("gym_id")
+  name         String
+  description  String?
+  mediaUrl     String?
+  isCustom     Boolean            @default(false)
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  gym          Gym                @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  routineLinks RoutineExercise[]
+
+  @@unique([id, gymId])
+  @@unique([gymId, name])
+  @@map("exercises")
+}
+
+model Routine {
+  id             String             @id @default(cuid())
+  gymId          String             @map("gym_id")
+  title          String
+  description    String?
+  isTemplate     Boolean            @default(false)
+  assignedToId  String?            @map("assigned_to_id")
+  createdById    String             @map("created_by_id")
+  sourceRoutineId String?           @map("source_routine_id")
+  isActive       Boolean            @default(true)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  gym            Gym                @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  assignedTo     User?              @relation("RoutineAssignee", fields: [assignedToId, gymId], references: [id, gymId], onDelete: Cascade)
+  createdBy      User               @relation("RoutineCreator", fields: [createdById, gymId], references: [id, gymId], onDelete: Restrict)
+  sourceRoutine  Routine?           @relation("RoutineClones", fields: [sourceRoutineId, gymId], references: [id, gymId], onDelete: Restrict)
+  clonedRoutines Routine[]          @relation("RoutineClones")
+  exercises      RoutineExercise[]
+  workoutLogs    WorkoutLog[]
+
+  @@unique([id, gymId])
+  @@unique([gymId, title])
+  @@index([gymId, assignedToId, isActive])
+  @@map("routines")
+}
+
+model RoutineExercise {
+  id             String    @id @default(cuid())
+  gymId          String    @map("gym_id")
+  routineId      String    @map("routine_id")
+  exerciseId     String    @map("exercise_id")
+  dayLabel       String
+  position       Int
+  sets           Int
+  repetitions    String
+  load           Decimal?  @db.Decimal(7, 2)
+  restSeconds    Int?
+  createdAt      DateTime  @default(now())
+  gym            Gym       @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  routine        Routine   @relation(fields: [routineId, gymId], references: [id, gymId], onDelete: Cascade)
+  exercise       Exercise  @relation(fields: [exerciseId, gymId], references: [id, gymId], onDelete: Restrict)
+
+  @@unique([routineId, dayLabel, position])
+  @@index([gymId, routineId])
+  @@map("routine_exercises")
+}
+
+model WorkoutLog {
+  id          String    @id @default(cuid())
+  gymId       String    @map("gym_id")
+  userId      String    @map("user_id")
+  routineId   String    @map("routine_id")
+  date        DateTime
+  createdAt   DateTime  @default(now())
+  gym         Gym       @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId, gymId], references: [id, gymId], onDelete: Cascade)
+  routine     Routine   @relation(fields: [routineId, gymId], references: [id, gymId], onDelete: Restrict)
+
+  @@index([gymId, userId, date])
+  @@map("workout_logs")
+}
+
+model SalonSession {
+  id           String    @id @default(cuid())
+  gymId        String    @map("gym_id")
+  userId       String    @map("user_id")
+  checkedInAt  DateTime  @default(now())
+  expiresAt    DateTime
+  createdAt    DateTime  @default(now())
+  gym          Gym       @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  user         User      @relation(fields: [userId, gymId], references: [id, gymId], onDelete: Cascade)
+
+  @@index([gymId, expiresAt])
+  @@map("salon_sessions")
+}
