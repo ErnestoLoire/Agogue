@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 import cors from "cors";
 import express from "express";
 import { authenticate } from "./middleware/auth";
+import { requireActiveGymSubscription } from "./middleware/saas-subscription";
 import { adminRouter } from "./routes/admin";
 import { authRouter } from "./routes/auth";
 import { joinRequestsRouter } from "./routes/join-requests";
@@ -11,6 +12,7 @@ import { panelRouter } from "./routes/panel";
 import { paymentsRouter, paymentsWebhookRouter } from "./routes/payments";
 import { routinesRouter } from "./routes/routines";
 import { salonRouter } from "./routes/salon";
+import { saasRouter } from "./routes/saas";
 import { trainersRouter } from "./routes/trainers";
 
 const app = express();
@@ -28,14 +30,16 @@ app.get("/health", (_request, response) => {
 
 app.use("/api/auth", authRouter);
 app.use("/api/payments", paymentsWebhookRouter);
-app.use("/api/admin", authenticate, adminRouter);
-app.use("/api/trainers", authenticate, trainersRouter);
-app.use("/api/join-requests", authenticate, joinRequestsRouter);
-app.use("/api/salon", authenticate, salonRouter);
-app.use("/api/mobile", authenticate, mobileRouter);
-app.use("/api", authenticate, paymentsRouter);
-app.use("/api", authenticate, routinesRouter);
-app.use("/api", authenticate, panelRouter);
+app.use("/api", authenticate, requireActiveGymSubscription);
+app.use("/api/admin", adminRouter);
+app.use("/api/saas", saasRouter);
+app.use("/api/trainers", trainersRouter);
+app.use("/api/join-requests", joinRequestsRouter);
+app.use("/api/salon", salonRouter);
+app.use("/api/mobile", mobileRouter);
+app.use("/api", paymentsRouter);
+app.use("/api", routinesRouter);
+app.use("/api", panelRouter);
 
 app.use((error: unknown, _request: express.Request, response: express.Response, _next: express.NextFunction) => {
   const isDev = process.env.NODE_ENV !== "production";

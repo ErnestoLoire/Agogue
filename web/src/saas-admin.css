@@ -1,0 +1,48 @@
+.saas-admin-section{scroll-margin-top:24px}
+.saas-plan-form,.saas-billing-form,.saas-payment-form{display:grid;gap:12px;border:1px solid #e5e8e1;border-radius:8px;background:#fff;padding:16px;margin-bottom:14px}
+.saas-plan-form{grid-template-columns:repeat(4,minmax(120px,1fr))}
+.saas-billing-form{grid-template-columns:repeat(3,minmax(140px,1fr));align-items:end}
+.saas-payment-form{grid-template-columns:repeat(4,minmax(130px,1fr));align-items:end;margin:0 0 18px}
+.saas-plan-form label,.saas-billing-form label,.saas-payment-form label{display:grid;gap:6px;color:#737a72;font-size:10px;font-weight:700}
+.saas-plan-form input,.saas-billing-form input,.saas-payment-form input{width:100%;min-width:0;height:36px;border:1px solid #e3e7df;border-radius:5px;background:#fff;padding:0 9px;color:#343a34;font-size:11px}
+.saas-form-actions{display:flex;align-items:end;gap:7px}
+.saas-plan-form .saas-form-actions{grid-column:1/-1}
+.saas-billing-form>.button{justify-self:start}
+.saas-secondary{display:block;margin-top:4px;color:#929990;font-size:10px;white-space:normal}
+.saas-gym-actions{flex-wrap:wrap;min-width:190px}
+.saas-expanded-row>td{white-space:normal!important;background:#fafbf8;padding:18px!important}
+.saas-history-loading{display:flex;align-items:center;gap:8px;color:#777e77;font-size:11px}
+.saas-inline-heading{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;color:#343a34;font-size:12px}
+.saas-inline-heading span{color:#8a9188;font-size:10px;font-weight:500}
+.saas-history-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr);gap:20px}
+.saas-history-grid h3{margin:0 0 9px;color:#384038;font-size:12px}
+.saas-event-list{display:grid;gap:8px}
+.saas-event{display:flex;gap:10px;border:1px solid #e8ebe5;border-radius:7px;background:#fff;padding:10px}
+.saas-event-mark{display:grid;width:27px;height:27px;flex:0 0 auto;place-items:center;border-radius:6px;background:#eef4df;color:#667d37}
+.saas-event>div{display:grid;gap:4px;min-width:0}
+.saas-event strong{color:#3b433b;font-size:10px}
+.saas-event small{color:#858d83;font-size:9px;white-space:normal}
+@media(max-width:1050px){.saas-plan-form{grid-template-columns:repeat(2,minmax(130px,1fr))}.saas-payment-form{grid-template-columns:repeat(2,minmax(130px,1fr))}.saas-history-grid{grid-template-columns:1fr}}
+@media(max-width:700px){.saas-plan-form,.saas-billing-form,.saas-payment-form{grid-template-columns:1fr}.saas-plan-form .saas-form-actions,.saas-inline-heading{grid-column:auto}.saas-inline-heading{align-items:flex-start;flex-direction:column}.saas-gym-actions{min-width:0}}
+.owner-saas-summary{display:flex;align-items:center;justify-content:space-between;gap:18px;border:1px solid #e5e8e1;border-radius:8px;background:#fff;padding:22px;margin-bottom:14px}
+.owner-saas-plan{display:flex;align-items:flex-start;gap:14px}
+.owner-saas-plan h2{margin:5px 0;color:#303831;font-family:'Space Grotesk',sans-serif;font-size:21px;font-weight:600}
+.owner-saas-plan p{margin:0;color:#777e77;font-size:12px}
+.owner-saas-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:32px}
+.owner-saas-card{display:grid;min-height:128px;align-content:start;gap:6px;border:1px solid #e7eae3;border-radius:8px;background:#fff;padding:16px;color:#788172}
+.owner-saas-card>span{color:#737a72;font-size:10px;font-weight:600}
+.owner-saas-card strong{color:#303831;font-family:'Space Grotesk',sans-serif;font-size:19px;font-weight:600}
+.owner-saas-card small{color:#929990;font-size:10px}
+.owner-saas-billing-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.owner-saas-billing-grid article{display:grid;min-width:0;gap:7px;border:1px solid #e5e8e1;border-radius:8px;background:#fff;padding:16px}
+.owner-saas-billing-grid article span{color:#858d83;font-size:10px;font-weight:700;text-transform:uppercase}
+.owner-saas-billing-grid article strong{overflow-wrap:anywhere;color:#343a34;font-size:14px}
+.owner-saas-billing-note{grid-column:1/-1;display:flex;align-items:flex-start;gap:8px;border-radius:7px;background:#eef4df;padding:12px;color:#556d38;font-size:11px;line-height:1.5}
+.owner-saas-billing-note svg{flex:0 0 auto}
+.owner-saas-notice,.owner-saas-state{display:flex;align-items:center;gap:10px;border:1px solid #e5e8e1;border-radius:8px;background:#fff;padding:16px;color:#737a72;font-size:12px;line-height:1.5}
+.owner-saas-state{min-height:115px;justify-content:center}
+.owner-saas-notice svg,.owner-saas-state svg{flex:0 0 auto;color:#84915f}
+.owner-saas-spin{animation:owner-saas-spin 1s linear infinite}
+@keyframes owner-saas-spin{to{transform:rotate(360deg)}}
+@media(max-width:900px){.owner-saas-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.owner-saas-billing-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.owner-saas-summary{align-items:flex-start;flex-direction:column}.owner-saas-metrics{grid-template-columns:1fr 1fr}.owner-saas-card{padding:13px}.owner-saas-page .page-header{align-items:flex-start;flex-direction:column}.owner-saas-page .header-actions{flex-wrap:wrap}}

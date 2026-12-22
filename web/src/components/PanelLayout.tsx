@@ -30,6 +30,7 @@ export function PanelLayout({ user, onLogout }: PanelLayoutProps) {
           <NavLink to="/dashboard#socios" className={dashboardSectionClass("#socios")}><Users size={18} /><span>Socios</span></NavLink>
           <NavLink to="/dashboard#planes" className={dashboardSectionClass("#planes")}><WalletCards size={18} /><span>Planes</span></NavLink>
           {user.role === "PROPIETARIO" && <NavLink to="/dashboard#pagos" className={dashboardSectionClass("#pagos")}><CreditCard size={18} /><span>Cobros</span></NavLink>}
+          {user.role === "PROPIETARIO" && <NavLink to="/subscription" className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}><CreditCard size={18} /><span>Suscripción SaaS</span></NavLink>}
           <NavLink to="/routines" className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}><Dumbbell size={18} /><span>Rutinas</span></NavLink>
           {user.role === "PROPIETARIO" && <NavLink to="/trainers" className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}><Users size={18} /><span>Entrenadores</span></NavLink>}
           <NavLink to="/salon" onClick={() => { void document.documentElement.requestFullscreen?.().catch(() => undefined); }} className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}><Dumbbell size={18} /><span>Modo Salón</span></NavLink>

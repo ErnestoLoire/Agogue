@@ -1,0 +1,18 @@
+{
+  "cli": {
+    "version": ">= 12.0.0"
+  },
+  "build": {
+    "preview": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://agogue.onrender.com",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://ettoypinzvukzrvintvm.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV0dG95cGluenZ1a3pydmludHZtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MzQ0MTAsImV4cCI6MjExMzExMDQxMH0.eF0euTWKFpY3yYPRSH0cfBZNZBJQqMsudbyRBb_CHHo"
+      }
+    }
+  }
+}

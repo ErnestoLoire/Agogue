@@ -86,19 +86,52 @@ adminRouter.patch("/gyms/:id", requireRoles("SUPER_ADMIN"), async (request, resp
     data.bonusDays = { increment: extendDays };
   }
 
-  const updated = await prisma.gym.update({
-    where: { id: gym.id },
-    data,
-    select: {
-      id: true,
-      name: true,
-      slug: true,
-      subscriptionPlan: true,
-      subscriptionStatus: true,
-      trialEndsAt: true,
-      subscriptionEndsAt: true,
-      bonusDays: true,
-    },
+  const updated = await prisma.$transaction(async (transaction) => {
+    const updatedGym = await transaction.gym.update({
+      where: { id: gym.id },
+      data,
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        subscriptionPlan: true,
+        subscriptionStatus: true,
+        trialEndsAt: true,
+        subscriptionEndsAt: true,
+        bonusDays: true,
+      },
+    });
+
+    if (status && nextStatus !== gym.subscriptionStatus) {
+      await transaction.saasSubscriptionEvent.create({
+        data: {
+          gymId: gym.id,
+          actorUserId: request.authUser!.id,
+          eventType: "STATUS_CHANGED",
+          previousPlanId: gym.saasPlanId,
+          newPlanId: gym.saasPlanId,
+          previousStatus: gym.subscriptionStatus,
+          newStatus: nextStatus,
+        },
+      });
+    }
+
+    if (extendDays) {
+      await transaction.saasSubscriptionEvent.create({
+        data: {
+          gymId: gym.id,
+          actorUserId: request.authUser!.id,
+          eventType: "BONUS_DAYS_GRANTED",
+          previousPlanId: gym.saasPlanId,
+          newPlanId: gym.saasPlanId,
+          previousStatus: gym.subscriptionStatus,
+          newStatus: nextStatus ?? gym.subscriptionStatus,
+          note: `Se otorgaron ${extendDays} días de bonificación`,
+        },
+      });
+    }
+
+    return updatedGym;
   });
   response.json({ gym: updated });
 });

@@ -1,6 +1,6 @@
 import { supabase } from "./supabase";
 
-const apiUrl = (process.env.EXPO_PUBLIC_API_URL ?? "http://10.0.2.2:3001").replace(/\/$/, "");
+const apiUrl = (process.env.EXPO_PUBLIC_API_URL ?? "https://agogue.onrender.com").replace(/\/$/, "");
 
 export async function publicApiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
   return request<T>(path, undefined, init);

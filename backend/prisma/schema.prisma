@@ -54,6 +54,14 @@ enum PaymentMethod {
   MERCADO_PAGO
 }
 
+enum SaasSubscriptionEventType {
+  PLAN_ASSIGNED
+  STATUS_CHANGED
+  PAYMENT_RECORDED
+  RENEWED
+  BONUS_DAYS_GRANTED
+}
+
 model Gym {
   id                     String                  @id @default(cuid())
   slug                   String                  @unique
@@ -65,20 +73,27 @@ model Gym {
   subscriptionStatus     GymSubscriptionStatus   @default(FREE_TRIAL)
   trialEndsAt             DateTime
   subscriptionEndsAt     DateTime?
+  subscriptionStartedAt  DateTime?
+  saasPlanId             String?                 @map("saas_plan_id")
   bonusDays              Int                     @default(0)
   mpAccessToken          String?
   createdAt              DateTime                @default(now())
   updatedAt              DateTime                @updatedAt
+  saasPlan               SaasPlan?               @relation(fields: [saasPlanId], references: [id], onDelete: SetNull)
   users                  User[]
   plans                  Plan[]
   memberships            Membership[]
   payments               Payment[]
+  saasPayments           SaasPayment[]
+  saasSubscriptionEvents SaasSubscriptionEvent[]
   exercises              Exercise[]
   routines               Routine[]
   routineExercises       RoutineExercise[]
   workoutLogs            WorkoutLog[]
   salonSessions          SalonSession[]
   joinRequests           GymJoinRequest[]
+
+  @@index([saasPlanId])
 }
 
 model User {
@@ -101,10 +116,90 @@ model User {
   workoutLogs           WorkoutLog[]
   salonSessions         SalonSession[]
   joinRequests          GymJoinRequest[] @relation("UserJoinRequests")
+  saasPaymentsRecorded  SaasPayment[]    @relation("SaasPaymentRecorder")
+  saasEvents             SaasSubscriptionEvent[] @relation("SaasEventActor")
+  saasBillingUpdates    SaasBillingConfig[] @relation("SaasBillingUpdater")
 
   @@unique([id, gymId])
   @@index([gymId, role])
   @@map("users")
+}
+
+model SaasPlan {
+  id                    String                  @id @default(cuid())
+  name                  String                  @unique
+  description           String?
+  price                 Decimal                 @db.Decimal(10, 2)
+  durationDays          Int
+  isActive              Boolean                 @default(true)
+  createdAt             DateTime                @default(now())
+  updatedAt             DateTime                @updatedAt
+  gyms                  Gym[]
+  payments              SaasPayment[]
+  previousPlanEvents    SaasSubscriptionEvent[] @relation("SaasEventPreviousPlan")
+  newPlanEvents         SaasSubscriptionEvent[] @relation("SaasEventNewPlan")
+
+  @@map("saas_plans")
+}
+
+model SaasBillingConfig {
+  id               String   @id @default("default")
+  alias            String
+  cbu              String
+  contact          String
+  updatedByUserId  String?  @map("updated_by_user_id")
+  updatedAt        DateTime @updatedAt
+  updatedBy        User?    @relation("SaasBillingUpdater", fields: [updatedByUserId], references: [id], onDelete: SetNull)
+
+  @@map("saas_billing_config")
+}
+
+model SaasPayment {
+  id                 String                  @id @default(cuid())
+  gymId              String                  @map("gym_id")
+  saasPlanId         String                  @map("saas_plan_id")
+  planName           String                  @map("plan_name")
+  planDurationDays   Int                     @map("plan_duration_days")
+  amount             Decimal                 @db.Decimal(10, 2)
+  paidAt             DateTime                @map("paid_at")
+  transferReference  String                  @unique @map("transfer_reference")
+  note               String?
+  recordedByUserId   String                  @map("recorded_by_user_id")
+  appliedAt          DateTime?               @map("applied_at")
+  periodStartedAt    DateTime?               @map("period_started_at")
+  periodEndsAt       DateTime?               @map("period_ends_at")
+  createdAt          DateTime                @default(now())
+  gym                Gym                     @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  saasPlan           SaasPlan                @relation(fields: [saasPlanId], references: [id], onDelete: Restrict)
+  recordedBy         User                    @relation("SaasPaymentRecorder", fields: [recordedByUserId], references: [id], onDelete: Restrict)
+  events             SaasSubscriptionEvent[]
+
+  @@index([gymId, paidAt])
+  @@index([gymId, appliedAt])
+  @@map("saas_payments")
+}
+
+model SaasSubscriptionEvent {
+  id                 String                     @id @default(cuid())
+  gymId              String                     @map("gym_id")
+  actorUserId        String                     @map("actor_user_id")
+  eventType          SaasSubscriptionEventType  @map("event_type")
+  previousPlanId     String?                    @map("previous_plan_id")
+  newPlanId          String?                    @map("new_plan_id")
+  previousStatus     GymSubscriptionStatus?     @map("previous_status")
+  newStatus          GymSubscriptionStatus?     @map("new_status")
+  saasPaymentId      String?                    @map("saas_payment_id")
+  note               String?
+  createdAt          DateTime                   @default(now())
+  gym                Gym                        @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  actor              User                       @relation("SaasEventActor", fields: [actorUserId], references: [id], onDelete: Restrict)
+  previousPlan       SaasPlan?                  @relation("SaasEventPreviousPlan", fields: [previousPlanId], references: [id], onDelete: SetNull)
+  newPlan            SaasPlan?                  @relation("SaasEventNewPlan", fields: [newPlanId], references: [id], onDelete: SetNull)
+  saasPayment        SaasPayment?               @relation(fields: [saasPaymentId], references: [id], onDelete: SetNull)
+
+  @@index([gymId, createdAt])
+  @@index([saasPaymentId])
+  @@map("saas_subscription_events")
 }
 
 model Plan {

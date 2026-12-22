@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "AGOGUÉ Socios",
-    "slug": "agogue-mobile",
+    "slug": "agogue",
     "scheme": "agogue",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -27,6 +27,12 @@
     },
     "plugins": [
       "expo-web-browser"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "9d5f0f60-9d3a-4fd1-a603-9693729b6e8e"
+      }
+    },
+    "owner": "ernest010s-team"
   }
 }
